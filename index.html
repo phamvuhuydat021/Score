@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Công cụ đánh giá thang điểm y khoa nhanh không cần API: NEWS2, MEWS2 (Sản khoa), SOFA, SOFA-2 (JAMA 2025), ROX (HFNC), Phân tích Khí máu động mạch và SIRS.">
+  <title>MedScore VN — NEWS2 · MEWS2 · SOFA · SOFA-2 · ROX · Khí máu ĐM · SIRS</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M6 17h5l3-7 4 12 3-5h5' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="2 13 7 13 10 5 14 19 17 13 22 13"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">MedScore VN</h1>
+            <p class="brand-sub">Đánh giá lâm sàng tức thì · Offline/Online · Không cần API Key</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span class="pill-badge" title="Tính toán 100% trên trình duyệt, bảo mật dữ liệu bệnh nhân">
+            <span class="dot-online"></span> Xử lý tại chỗ (0 ms)
+          </span>
+          <button type="button" id="themeToggle" class="icon-btn" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện">
+            <span id="themeIcon">🌙</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs: NEWS2, MEWS2, SOFA, SOFA2, ROX, Khí máu, SIRS -->
+      <nav class="nav-tabs" role="tablist" aria-label="Chọn thang điểm y khoa">
+        <button type="button" class="nav-tab active" data-tab="news2" role="tab" aria-selected="true">
+          <span class="tab-code">NEWS2</span>
+          <span class="tab-desc">Cảnh báo sớm</span>
+          <span class="tab-mini-score" id="mini-news2">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="mews2" role="tab" aria-selected="false">
+          <span class="tab-code">MEWS2</span>
+          <span class="tab-desc">Sản khoa / Thai kỳ</span>
+          <span class="tab-mini-score" id="mini-mews2">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="sofa" role="tab" aria-selected="false">
+          <span class="tab-code">SOFA</span>
+          <span class="tab-desc">Suy tạng (1996)</span>
+          <span class="tab-mini-score" id="mini-sofa">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="sofa2" role="tab" aria-selected="false">
+          <span class="tab-code">SOFA-2 <sup class="tag-new">2025</sup></span>
+          <span class="tab-desc">Cập nhật JAMA</span>
+          <span class="tab-mini-score" id="mini-sofa2">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="rox" role="tab" aria-selected="false">
+          <span class="tab-code">ROX (HFNC)</span>
+          <span class="tab-desc">Dự báo HFNC</span>
+          <span class="tab-mini-score" id="mini-rox">6.53</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="abg" role="tab" aria-selected="false">
+          <span class="tab-code">Khí máu ĐM</span>
+          <span class="tab-desc">ABG &amp; Toan kiềm</span>
+          <span class="tab-mini-score" id="mini-abg">pH 7.40</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="sirs" role="tab" aria-selected="false">
+          <span class="tab-code">SIRS</span>
+          <span class="tab-desc">Đáp ứng viêm</span>
+          <span class="tab-mini-score" id="mini-sirs">0/4</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-container">
+      <!-- ==================== 1. NEWS2 ==================== -->
+      <section id="panel-news2" class="module-panel active" role="tabpanel">
+        <div class="module-header">
+          <div>
+            <h2>Thang điểm NEWS2 <span class="badge-ref">Royal College of Physicians 2017</span></h2>
+            <p class="module-lead">Phát hiện sớm diễn biến nặng cấp tính ở người lớn (≥ 16 tuổi, không dùng cho phụ nữ có thai).</p>
+          </div>
+          <div class="module-tools">
+            <button type="button" class="btn btn-outline btn-sm" data-reset="news2">Đặt lại</button>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="inputs-col">
+            <div class="card">
+              <div class="card-head-inline">
+                <h3>Thông số sinh tồn</h3>
+                <div class="segmented" id="news2InputMode">
+                  <button type="button" class="seg-btn active" data-mode="buttons">Nhanh</button>
+                  <button type="button" class="seg-btn" data-mode="numeric">Nhập liệu</button>
+                </div>
+              </div>
+
+              <div id="news2-buttons-view" class="quick-grid"></div>
+
+              <div id="news2-numeric-view" class="param-list hidden">
+                <div class="param-row scale-row-prominent">
+                  <div class="param-info">
+                    <label class="param-label">Thang đo SpO₂ áp dụng</label>
+                    <span class="param-hint">Chỉ chọn Thang 2 khi BN có suy hô hấp tăng CO₂ mạn tính (vd: COPD) có chỉ định mục tiêu 88–92%</span>
+                  </div>
+                  <div class="param-control">
+                    <div class="segmented full-w scale-segmented" id="news2ScaleToggle">
+                      <button type="button" class="seg-btn scale-btn-1 active" data-scale="1">Thang 1 (Chuẩn ≥96%)</button>
+                      <button type="button" class="seg-btn scale-btn-2" data-scale="2">Thang 2 (COPD 88–92%)</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label class="param-label">Hỗ trợ Oxy</label>
+                    <span class="param-hint">Khí trời = 0đ · Thở oxy bất kỳ = 2đ</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <div class="segmented" id="news2O2Toggle">
+                      <button type="button" class="seg-btn active" data-o2="air">Khí trời (0đ)</button>
+                      <button type="button" class="seg-btn" data-o2="oxygen">Thở Oxy (+2đ)</button>
+                    </div>
+                    <span class="subscore-pill" id="n2-sub-o2">0 đ</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="n2-rr" class="param-label">Nhịp thở (lần/phút)</label>
+                    <span class="param-hint">Bình thường: 12–20</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="n2-rr" class="num-input" value="16" min="1" max="80" step="1">
+                    <span class="subscore-pill" id="n2-sub-rr">0 đ</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="n2-spo2" class="param-label">SpO₂ (%)</label>
+                    <span class="param-hint" id="n2-spo2-hint">Thang 1: ≥96% (0đ)</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="n2-spo2" class="num-input" value="98" min="40" max="100" step="1">
+                    <span class="subscore-pill" id="n2-sub-spo2">0 đ</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="n2-sbp" class="param-label">Huyết áp tâm thu (mmHg)</label>
+                    <span class="param-hint">Bình thường: 111–219</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="n2-sbp" class="num-input" value="120" min="30" max="300" step="1">
+                    <span class="subscore-pill" id="n2-sub-sbp">0 đ</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="n2-hr" class="param-label">Mạch / Nhịp tim (lần/phút)</label>
+                    <span class="param-hint">Bình thường: 51–90</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="n2-hr" class="num-input" value="76" min="15" max="260" step="1">
+                    <span class="subscore-pill" id="n2-sub-hr">0 đ</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="n2-avpu" class="param-label">Tri giác (ACVPU)</label>
+                    <span class="param-hint">A: Tỉnh · C: Lú lẫn mới · V/P/U: Đáp ứng lời/đau/hôn mê</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <select id="n2-avpu" class="select-input">
+                      <option value="A">A — Tỉnh táo (Alert)</option>
+                      <option value="C">C — Lú lẫn mới (Confusion)</option>
+                      <option value="V">V — Đáp ứng lời nói (Voice)</option>
+                      <option value="P">P — Đáp ứng kích thích đau (Pain)</option>
+                      <option value="U">U — Không đáp ứng (Unresponsive)</option>
+                    </select>
+                    <span class="subscore-pill" id="n2-sub-avpu">0 đ</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="n2-temp" class="param-label">Nhiệt độ (°C)</label>
+                    <span class="param-hint">Bình thường: 36.1–38.0 °C</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="n2-temp" class="num-input" value="36.8" min="25" max="44" step="0.1">
+                    <span class="subscore-pill" id="n2-sub-temp">0 đ</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-col">
+            <div class="result-card" id="news2-result-card">
+              <div class="result-top">
+                <div>
+                  <span class="result-kicker">TỔNG ĐIỂM NEWS2</span>
+                  <div class="result-score-row">
+                    <span class="result-big-num" id="news2-total">0</span>
+                    <span class="result-max">/ 20</span>
+                  </div>
+                </div>
+                <span class="risk-badge risk-low" id="news2-risk-badge">Nguy cơ thấp</span>
+              </div>
+              <div class="result-body">
+                <p class="result-action" id="news2-action"></p>
+                <div class="breakdown-chips" id="news2-breakdown"></div>
+              </div>
+            </div>
+
+            <div class="card note-box-card">
+              <div class="card-head-inline">
+                <h3>Ghi chú bệnh án &amp; Copy nhanh</h3>
+                <button type="button" class="btn btn-primary btn-xs copy-summary-btn" data-module="news2">Copy nhanh</button>
+              </div>
+              <pre class="auto-summary" id="news2-summary"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="card ref-card">
+          <div class="card-head-inline">
+            <h3>📚 Tiêu chuẩn, Nội dung bảng điểm &amp; Lưu ý — NEWS2</h3>
+            <button type="button" class="btn btn-ghost btn-xs toggle-ref">Thu gọn / Mở rộng</button>
+          </div>
+          <div class="ref-content" id="ref-news2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. MEWS2 (SẢN KHOA - PHỤ NỮ MANG THAI) ==================== -->
+      <section id="panel-mews2" class="module-panel" role="tabpanel">
+        <div class="module-header">
+          <div>
+            <h2>Thang điểm MEWS2 — Phụ nữ mang thai <span class="badge-ref badge-new">NHS National MEWS · BMJ Med 2024</span></h2>
+            <p class="module-lead">Cảnh báo sớm sản khoa dành cho phụ nữ mang thai (từ tuần 20) và sản phụ sau sinh đến 6 tuần.</p>
+          </div>
+          <div class="module-tools">
+            <button type="button" class="btn btn-outline btn-sm" data-reset="mews2">Đặt lại</button>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="inputs-col">
+            <div class="card">
+              <div class="card-head-inline">
+                <h3>Thông số sinh tồn sản khoa</h3>
+                <div class="segmented" id="mews2InputMode">
+                  <button type="button" class="seg-btn active" data-mode="buttons">Nhanh</button>
+                  <button type="button" class="seg-btn" data-mode="numeric">Nhập liệu</button>
+                </div>
+              </div>
+
+              <div id="mews2-buttons-view" class="quick-grid"></div>
+
+              <div id="mews2-numeric-view" class="param-list hidden">
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="m2-rr" class="param-label">Nhịp thở (lần/phút)</label>
+                    <span class="param-hint">Bình thường thai kỳ: 9–21</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="m2-rr" class="num-input" value="18" min="1" max="80" step="1">
+                    <span class="subscore-pill" id="m2-sub-rr">0 đ</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="m2-spo2" class="param-label">SpO₂ (%)</label>
+                    <span class="param-hint">Bình thường: ≥ 95% (93–94: 1đ · ≤ 92: 2đ)</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="m2-spo2" class="num-input" value="98" min="40" max="100" step="1">
+                    <span class="subscore-pill" id="m2-sub-spo2">0 đ</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="m2-temp" class="param-label">Nhiệt độ (°C)</label>
+                    <span class="param-hint">Bình thường: 35.6–37.2 °C (≥ 37.6: 2đ)</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="m2-temp" class="num-input" value="36.6" min="25" max="44" step="0.1">
+                    <span class="subscore-pill" id="m2-sub-temp">0 đ</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="m2-hr" class="param-label">Mạch / Nhịp tim (lần/phút)</label>
+                    <span class="param-hint">Bình thường thai kỳ: 71–112</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="m2-hr" class="num-input" value="88" min="20" max="250" step="1">
+                    <span class="subscore-pill" id="m2-sub-hr">0 đ</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="m2-sbp" class="param-label">Huyết áp tâm thu (mmHg)</label>
+                    <span class="param-hint">Bình thường: 101–135 (≥ 145: 2đ · ≤ 93: 2đ)</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="m2-sbp" class="num-input" value="115" min="30" max="300" step="1">
+                    <span class="subscore-pill" id="m2-sub-sbp">0 đ</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="m2-dbp" class="param-label">Huyết áp tâm trương (mmHg)</label>
+                    <span class="param-hint">Bình thường: 62–88 (≥ 97: 2đ · ≤ 56: 2đ)</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="m2-dbp" class="num-input" value="72" min="20" max="200" step="1">
+                    <span class="subscore-pill" id="m2-sub-dbp">0 đ</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label class="param-label">Hỗ trợ Oxy bổ sung</label>
+                    <span class="param-hint">Yếu tố kích hoạt đánh giá lại sau 30 phút</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <div class="segmented" id="mews2O2Toggle">
+                      <button type="button" class="seg-btn active" data-o2="air">Khí trời</button>
+                      <button type="button" class="seg-btn" data-o2="oxygen">Thở Oxy</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="m2-avpu" class="param-label">Tri giác (AVPU)</label>
+                    <span class="param-hint">Khác A (V/P/U) → Kích hoạt báo động khẩn cấp</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <select id="m2-avpu" class="select-input">
+                      <option value="A">A — Tỉnh táo (Alert)</option>
+                      <option value="V">V — Đáp ứng lời nói (Voice)</option>
+                      <option value="P">P — Đáp ứng kích thích đau (Pain)</option>
+                      <option value="U">U — Không đáp ứng (Unresponsive)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="param-row highlight-row">
+                  <div class="param-info">
+                    <label for="m2-obs-alert" class="param-label">Cảnh báo sản khoa trực tiếp (nếu có)</label>
+                    <span class="param-hint">Ra huyết âm đạo nhiều, đau dữ dội, co giật, thiểu niệu &lt;30 mL/h hoặc lo ngại lâm sàng</span>
+                  </div>
+                  <div class="param-control">
+                    <label class="switch-label">
+                      <input type="checkbox" id="m2-obs-alert">
+                      <span>Có dấu hiệu báo động sản khoa</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-col">
+            <div class="result-card" id="mews2-result-card">
+              <div class="result-top">
+                <div>
+                  <span class="result-kicker">TỔNG ĐIỂM MEWS2 (THAI KỲ)</span>
+                  <div class="result-score-row">
+                    <span class="result-big-num" id="mews2-total">0</span>
+                    <span class="result-max">/ 12</span>
+                  </div>
+                </div>
+                <span class="risk-badge risk-low" id="mews2-risk-badge">Nguy cơ thấp</span>
+              </div>
+              <div class="result-body">
+                <p class="result-action" id="mews2-action"></p>
+                <div class="breakdown-chips" id="mews2-breakdown"></div>
+              </div>
+            </div>
+
+            <div class="card note-box-card">
+              <div class="card-head-inline">
+                <h3>Ghi chú bệnh án &amp; Copy nhanh</h3>
+                <button type="button" class="btn btn-primary btn-xs copy-summary-btn" data-module="mews2">Copy nhanh</button>
+              </div>
+              <pre class="auto-summary" id="mews2-summary"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="card ref-card">
+          <div class="card-head-inline">
+            <h3>📚 Tiêu chuẩn, Nội dung bảng điểm &amp; Lưu ý — MEWS2 (Phụ nữ mang thai)</h3>
+            <button type="button" class="btn btn-ghost btn-xs toggle-ref">Thu gọn / Mở rộng</button>
+          </div>
+          <div class="ref-content" id="ref-mews2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. SOFA (1996) ==================== -->
+      <section id="panel-sofa" class="module-panel" role="tabpanel">
+        <div class="module-header">
+          <div>
+            <h2>Thang điểm SOFA (1996) <span class="badge-ref">Sepsis-3 Standard</span></h2>
+            <p class="module-lead">Đánh giá suy đa cơ quan truyền thống (6 hệ cơ quan, 0–24 điểm). Tăng ≥ 2 điểm ở BN nhiễm khuẩn = Sepsis.</p>
+          </div>
+          <div class="module-tools">
+            <button type="button" class="btn btn-outline btn-sm" data-reset="sofa">Đặt lại</button>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="inputs-col">
+            <div class="card">
+              <div class="card-head-inline">
+                <h3>Đánh giá 6 hệ cơ quan (SOFA-1)</h3>
+                <div class="segmented" id="sofaUnitToggle">
+                  <button type="button" class="seg-btn active" data-unit="mg">mg/dL</button>
+                  <button type="button" class="seg-btn" data-unit="umol">µmol/L</button>
+                </div>
+              </div>
+
+              <div class="helper-strip">
+                <span class="helper-title">Tính nhanh PaO₂/FiO₂:</span>
+                <label>PaO₂ <input type="number" id="s1-pao2-calc" class="num-input xs" placeholder="mmHg" min="10" max="650"></label>
+                <label>FiO₂ (%) <input type="number" id="s1-fio2-calc" class="num-input xs" value="21" min="21" max="100"></label>
+                <span class="helper-out" id="s1-pf-out">P/F = —</span>
+              </div>
+
+              <div class="organ-grid" id="sofa1-organs">
+                <div class="organ-card">
+                  <div class="organ-head">
+                    <h4>1. Hô hấp (PaO₂/FiO₂)</h4>
+                    <span class="subscore-pill" id="s1-sub-resp">0 đ</span>
+                  </div>
+                  <div class="organ-inputs">
+                    <select id="s1-resp" class="select-input full">
+                      <option value="0">0đ: PaO₂/FiO₂ ≥ 400 mmHg</option>
+                      <option value="1">1đ: PaO₂/FiO₂ &lt; 400 (300–399)</option>
+                      <option value="2">2đ: PaO₂/FiO₂ &lt; 300 (200–299)</option>
+                      <option value="3">3đ: PaO₂/FiO₂ &lt; 200 + hỗ trợ hô hấp</option>
+                      <option value="4">4đ: PaO₂/FiO₂ &lt; 100 + hỗ trợ hô hấp</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="organ-card">
+                  <div class="organ-head">
+                    <h4>2. Đông máu (Tiểu cầu ×10³/µL)</h4>
+                    <span class="subscore-pill" id="s1-sub-coag">0 đ</span>
+                  </div>
+                  <div class="organ-inputs">
+                    <div class="inline-num-wrap">
+                      <input type="number" id="s1-plt" class="num-input" value="220" min="1" max="1500" step="1">
+                      <span class="unit-tag">×10³/µL (G/L)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="organ-card">
+                  <div class="organ-head">
+                    <h4>3. Gan (Bilirubin toàn phần)</h4>
+                    <span class="subscore-pill" id="s1-sub-liver">0 đ</span>
+                  </div>
+                  <div class="organ-inputs">
+                    <div class="inline-num-wrap">
+                      <input type="number" id="s1-bili" class="num-input" value="0.8" min="0" max="60" step="0.1">
+                      <span class="unit-tag s1-unit-label">mg/dL</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="organ-card">
+                  <div class="organ-head">
+                    <h4>4. Tim mạch (MAP &amp; Vận mạch)</h4>
+                    <span class="subscore-pill" id="s1-sub-cv">0 đ</span>
+                  </div>
+                  <div class="organ-inputs">
+                    <select id="s1-cv" class="select-input full">
+                      <option value="0">0đ: MAP ≥ 70 mmHg, không vận mạch</option>
+                      <option value="1">1đ: MAP &lt; 70 mmHg, không vận mạch</option>
+                      <option value="2">2đ: Dopamine ≤ 5 hoặc Dobutamine (mọi liều)</option>
+                      <option value="3">3đ: Dopamine &gt; 5–15 hoặc Nor/Epi ≤ 0.1 µg/kg/ph</option>
+                      <option value="4">4đ: Dopamine &gt; 15 hoặc Nor/Epi &gt; 0.1 µg/kg/ph</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="organ-card">
+                  <div class="organ-head">
+                    <h4>5. Thần kinh trung ương (GCS)</h4>
+                    <span class="subscore-pill" id="s1-sub-cns">0 đ</span>
+                  </div>
+                  <div class="organ-inputs">
+                    <div class="inline-num-wrap">
+                      <input type="number" id="s1-gcs" class="num-input" value="15" min="3" max="15" step="1">
+                      <span class="unit-tag">điểm (3–15)</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="organ-card">
+                  <div class="organ-head">
+                    <h4>6. Thận (Creatinine / Nước tiểu)</h4>
+                    <span class="subscore-pill" id="s1-sub-renal">0 đ</span>
+                  </div>
+                  <div class="organ-inputs two-col-mini">
+                    <div>
+                      <small>Creatinine (<span class="s1-unit-label">mg/dL</span>)</small>
+                      <input type="number" id="s1-cr" class="num-input sm" value="0.9" min="0.1" max="30" step="0.1">
+                    </div>
+                    <div>
+                      <small>Nước tiểu (mL/24h)</small>
+                      <input type="number" id="s1-uo" class="num-input sm" value="1500" min="0" max="10000" step="50">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-col">
+            <div class="result-card" id="sofa-result-card">
+              <div class="result-top">
+                <div>
+                  <span class="result-kicker">TỔNG ĐIỂM SOFA-1</span>
+                  <div class="result-score-row">
+                    <span class="result-big-num" id="sofa-total">0</span>
+                    <span class="result-max">/ 24</span>
+                  </div>
+                </div>
+                <span class="risk-badge risk-low" id="sofa-risk-badge">Ổn định</span>
+              </div>
+              <div class="result-body">
+                <p class="result-action" id="sofa-action"></p>
+                <div class="breakdown-chips" id="sofa-breakdown"></div>
+              </div>
+            </div>
+
+            <div class="card note-box-card">
+              <div class="card-head-inline">
+                <h3>Ghi chú bệnh án &amp; Copy nhanh</h3>
+                <button type="button" class="btn btn-primary btn-xs copy-summary-btn" data-module="sofa">Copy nhanh</button>
+              </div>
+              <pre class="auto-summary" id="sofa-summary"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="card ref-card">
+          <div class="card-head-inline">
+            <h3>📚 Tiêu chuẩn, Nội dung bảng điểm &amp; Lưu ý — SOFA (1996)</h3>
+            <button type="button" class="btn btn-ghost btn-xs toggle-ref">Thu gọn / Mở rộng</button>
+          </div>
+          <div class="ref-content" id="ref-sofa"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. SOFA-2 (JAMA 2025) ==================== -->
+      <section id="panel-sofa2" class="module-panel" role="tabpanel">
+        <div class="module-header">
+          <div>
+            <h2>Thang điểm SOFA-2 <span class="badge-ref badge-new">JAMA 2025 · Ranzani et al.</span></h2>
+            <p class="module-lead">Phiên bản cập nhật toàn diện cho hồi sức hiện đại: tích hợp HFNC/NIV/ECMO, SpO₂/FiO₂, sảng (delirium), liều gộp NE+Epi &amp; RRT.</p>
+          </div>
+          <div class="module-tools">
+            <button type="button" class="btn btn-outline btn-sm" data-reset="sofa2">Đặt lại</button>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="inputs-col">
+            <div class="card">
+              <div class="card-head-inline">
+                <h3>Đánh giá 6 hệ cơ quan (SOFA-2)</h3>
+                <div class="segmented" id="sofa2UnitToggle">
+                  <button type="button" class="seg-btn active" data-unit="mg">mg/dL</button>
+                  <button type="button" class="seg-btn" data-unit="umol">µmol/L</button>
+                </div>
+              </div>
+
+              <div class="organ-grid">
+                <div class="organ-card">
+                  <div class="organ-head">
+                    <h4>1. Não (Brain: GCS &amp; Sảng)</h4>
+                    <span class="subscore-pill" id="s2-sub-brain">0 đ</span>
+                  </div>
+                  <div class="organ-inputs">
+                    <div class="inline-num-wrap">
+                      <label class="mini-lbl">GCS (3–15):</label>
+                      <input type="number" id="s2-gcs" class="num-input sm" value="15" min="3" max="15" step="1">
+                    </div>
+                    <label class="check-row">
+                      <input type="checkbox" id="s2-delirium">
+                      <span>Đang điều trị thuốc sảng (Delirium) → tối thiểu 1đ</span>
+                    </label>
+                    <label class="check-row">
+                      <input type="checkbox" id="s2-myoclonus">
+                      <span>Rung giật cơ toàn thể (Myoclonus) → 4đ</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="organ-card">
+                  <div class="organ-head">
+                    <h4>2. Hô hấp (P/F hoặc S/F &amp; Hỗ trợ)</h4>
+                    <span class="subscore-pill" id="s2-sub-resp">0 đ</span>
+                  </div>
+                  <div class="organ-inputs">
+                    <div class="segmented mini-seg" id="s2RespMetricToggle">
+                      <button type="button" class="seg-btn active" data-metric="pf">PaO₂/FiO₂</button>
+                      <button type="button" class="seg-btn" data-metric="sf">SpO₂/FiO₂ (&lt;97%)</button>
+                    </div>
+                    <div class="inline-num-wrap">
+                      <input type="number" id="s2-ratio" class="num-input sm" value="420" min="30" max="600" step="1">
+                      <span class="unit-tag" id="s2-ratio-unit">P/F (mmHg)</span>
+                    </div>
+                    <label class="check-row">
+                      <input type="checkbox" id="s2-adv-resp">
+                      <span>Hỗ trợ nâng cao (HFNC / NIV / Thở máy) — bắt buộc cho 3–4đ</span>
+                    </label>
+                    <label class="check-row">
+                      <input type="checkbox" id="s2-ecmo">
+                      <span>Đang chạy ECMO hô hấp → 4đ</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="organ-card">
+                  <div class="organ-head">
+                    <h4>3. Tim mạch (MAP &amp; NE+Epi)</h4>
+                    <span class="subscore-pill" id="s2-sub-cv">0 đ</span>
+                  </div>
+                  <div class="organ-inputs">
+                    <div class="two-col-mini">
+                      <div>
+                        <small>MAP (mmHg)</small>
+                        <input type="number" id="s2-map" class="num-input sm" value="82" min="20" max="180" step="1">
+                      </div>
+                      <div>
+                        <small>NE + Epi (µg/kg/ph)</small>
+                        <input type="number" id="s2-ne-epi" class="num-input sm" value="0" min="0" max="5" step="0.01">
+                      </div>
+                    </div>
+                    <label class="check-row">
+                      <input type="checkbox" id="s2-other-vaso">
+                      <span>Có vận mạch / tăng co bóp khác (Vasopressin, Dobutamine...)</span>
+                    </label>
+                    <label class="check-row">
+                      <input type="checkbox" id="s2-mcs">
+                      <span>Hỗ trợ tuần hoàn cơ học (IABP / Impella / VA-ECMO) → 4đ</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="organ-card">
+                  <div class="organ-head">
+                    <h4>4. Gan (Bilirubin toàn phần)</h4>
+                    <span class="subscore-pill" id="s2-sub-liver">0 đ</span>
+                  </div>
+                  <div class="organ-inputs">
+                    <div class="inline-num-wrap">
+                      <input type="number" id="s2-bili" class="num-input" value="0.8" min="0" max="60" step="0.1">
+                      <span class="unit-tag s2-unit-label">mg/dL</span>
+                    </div>
+                    <span class="micro-note">SOFA-2 mốc 1đ: &gt;1.2–3.0 · 2đ: &gt;3.0–6.0 · 3đ: &gt;6.0–12.0 · 4đ: &gt;12.0</span>
+                  </div>
+                </div>
+
+                <div class="organ-card">
+                  <div class="organ-head">
+                    <h4>5. Thận (Creatinine, UO &amp; RRT)</h4>
+                    <span class="subscore-pill" id="s2-sub-kidney">0 đ</span>
+                  </div>
+                  <div class="organ-inputs">
+                    <div class="two-col-mini">
+                      <div>
+                        <small>Creatinine (<span class="s2-unit-label">mg/dL</span>)</small>
+                        <input type="number" id="s2-cr" class="num-input sm" value="0.9" min="0.1" max="30" step="0.1">
+                      </div>
+                      <div>
+                        <small>Thiểu niệu / Vô niệu</small>
+                        <select id="s2-uo" class="select-input sm">
+                          <option value="0">Bình thường</option>
+                          <option value="1">&lt;0.5 mL/kg/h (6–12h)</option>
+                          <option value="2">&lt;0.5 mL/kg/h (≥12h)</option>
+                          <option value="3">&lt;0.3 (≥24h) / Vô niệu ≥12h</option>
+                        </select>
+                      </div>
+                    </div>
+                    <label class="check-row">
+                      <input type="checkbox" id="s2-rrt">
+                      <span>Đang lọc máu (RRT) hoặc đủ tiêu chuẩn RRT → 4đ</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="organ-card">
+                  <div class="organ-head">
+                    <h4>6. Cầm máu (Tiểu cầu ×10³/µL)</h4>
+                    <span class="subscore-pill" id="s2-sub-hemo">0 đ</span>
+                  </div>
+                  <div class="organ-inputs">
+                    <div class="inline-num-wrap">
+                      <input type="number" id="s2-plt" class="num-input" value="220" min="1" max="1500" step="1">
+                      <span class="unit-tag">×10³/µL (G/L)</span>
+                    </div>
+                    <span class="micro-note">SOFA-2 mốc: ≤150 (1đ), ≤100 (2đ), ≤80 (3đ), ≤50 (4đ)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-col">
+            <div class="result-card" id="sofa2-result-card">
+              <div class="result-top">
+                <div>
+                  <span class="result-kicker">TỔNG ĐIỂM SOFA-2 (2025)</span>
+                  <div class="result-score-row">
+                    <span class="result-big-num" id="sofa2-total">0</span>
+                    <span class="result-max">/ 24</span>
+                  </div>
+                </div>
+                <span class="risk-badge risk-low" id="sofa2-risk-badge">Ổn định</span>
+              </div>
+              <div class="result-body">
+                <p class="result-action" id="sofa2-action"></p>
+                <div class="breakdown-chips" id="sofa2-breakdown"></div>
+              </div>
+            </div>
+
+            <div class="card note-box-card">
+              <div class="card-head-inline">
+                <h3>Ghi chú bệnh án &amp; Copy nhanh</h3>
+                <button type="button" class="btn btn-primary btn-xs copy-summary-btn" data-module="sofa2">Copy nhanh</button>
+              </div>
+              <pre class="auto-summary" id="sofa2-summary"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="card ref-card">
+          <div class="card-head-inline">
+            <h3>📚 Tiêu chuẩn, Nội dung bảng điểm &amp; Lưu ý — SOFA-2 (JAMA 2025)</h3>
+            <button type="button" class="btn btn-ghost btn-xs toggle-ref">Thu gọn / Mở rộng</button>
+          </div>
+          <div class="ref-content" id="ref-sofa2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. ROX INDEX (HFNC) ==================== -->
+      <section id="panel-rox" class="module-panel" role="tabpanel">
+        <div class="module-header">
+          <div>
+            <h2>Chỉ số ROX — Thở HFNC <span class="badge-ref">Roca et al. · AJRCCM 2019</span></h2>
+            <p class="module-lead">Đánh giá và dự báo thành công hay thất bại (nguy cơ đặt nội khí quản) khi thở oxy dòng cao qua mũi (HFNC).</p>
+          </div>
+          <div class="module-tools">
+            <button type="button" class="btn btn-outline btn-sm" data-reset="rox">Đặt lại</button>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="inputs-col">
+            <div class="card">
+              <h3>Thông số thở HFNC &amp; Thời điểm đánh giá</h3>
+              <div class="param-list">
+                <div class="param-row highlight-row">
+                  <div class="param-info">
+                    <label class="param-label">Thời điểm đánh giá sau khi thở HFNC</label>
+                    <span class="param-hint">Ngưỡng thất bại thay đổi theo thời gian: 2h (&lt;2.85) · 6h (&lt;3.47) · 12h (&lt;3.85)</span>
+                  </div>
+                  <div class="param-control">
+                    <div class="segmented" id="roxHoursToggle">
+                      <button type="button" class="seg-btn active" data-hours="2">2 giờ</button>
+                      <button type="button" class="seg-btn" data-hours="6">6 giờ</button>
+                      <button type="button" class="seg-btn" data-hours="12">12 giờ</button>
+                      <button type="button" class="seg-btn" data-hours="serial">Nối tiếp</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="rox-spo2" class="param-label">SpO₂ (%)</label>
+                    <span class="param-hint">Độ bão hòa oxy máu ngoại vi hiện tại (50–100%)</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="rox-spo2" class="num-input" value="94" min="40" max="100" step="1">
+                    <span class="unit-tag">%</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="rox-fio2" class="param-label">FiO₂ cài đặt trên máy HFNC (%)</label>
+                    <span class="param-hint">Từ 21% đến 100% (công thức tự chia 100 thành số thập phân)</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="rox-fio2" class="num-input" value="60" min="21" max="100" step="1">
+                    <span class="unit-tag">%</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="rox-rr" class="param-label">Nhịp thở (lần/phút)</label>
+                    <span class="param-hint">Đếm đủ 1 phút khi BN đang thở HFNC</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="rox-rr" class="num-input" value="24" min="6" max="70" step="1">
+                    <span class="unit-tag">/phút</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label class="param-label">Thông số HFNC &amp; ROX lần trước (tùy chọn)</label>
+                    <span class="param-hint">Lưu lượng máy (L/phút) và ROX lần trước để đánh giá xu hướng tăng/giảm</span>
+                  </div>
+                  <div class="param-control sirs-dual">
+                    <div>
+                      <small>Flow (L/phút)</small>
+                      <input type="number" id="rox-flow" class="num-input sm" value="50" min="10" max="80" step="5">
+                    </div>
+                    <div>
+                      <small>ROX lần trước</small>
+                      <input type="number" id="rox-prev" class="num-input sm" value="" min="0.5" max="30" step="0.01" placeholder="Tùy chọn">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-col">
+            <div class="result-card" id="rox-result-card">
+              <div class="result-top">
+                <div>
+                  <span class="result-kicker">CHỈ SỐ ROX · DỰ BÁO HFNC</span>
+                  <div class="result-score-row">
+                    <span class="result-big-num" id="rox-total">6.53</span>
+                    <span class="result-max" id="rox-sf-tag">(S/F: 156.7)</span>
+                  </div>
+                </div>
+                <span class="risk-badge risk-low" id="rox-risk-badge">Nguy cơ NKQ thấp</span>
+              </div>
+              <div class="result-body">
+                <p class="result-action" id="rox-prognosis"></p>
+                <div class="abg-step-item" style="margin-bottom:8px;">
+                  <strong>Hướng xử trí khuyến cáo</strong>
+                  <span id="rox-action"></span>
+                </div>
+                <div class="abg-step-item hidden" id="rox-trend-box" style="margin-bottom:8px;">
+                  <strong>Xu hướng ΔROX so với lần trước</strong>
+                  <span id="rox-trend-text"></span>
+                </div>
+                <div class="breakdown-chips" id="rox-breakdown"></div>
+              </div>
+            </div>
+
+            <div class="card note-box-card">
+              <div class="card-head-inline">
+                <h3>Ghi chú bệnh án &amp; Copy nhanh</h3>
+                <button type="button" class="btn btn-primary btn-xs copy-summary-btn" data-module="rox">Copy nhanh</button>
+              </div>
+              <pre class="auto-summary" id="rox-summary"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="card ref-card">
+          <div class="card-head-inline">
+            <h3>📚 Tiêu chuẩn, Bảng ngưỡng &amp; Lưu ý — ROX (HFNC)</h3>
+            <button type="button" class="btn btn-ghost btn-xs toggle-ref">Thu gọn / Mở rộng</button>
+          </div>
+          <div class="ref-content" id="ref-rox"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. ABG (KHÍ MÁU ĐỘNG MẠCH) ==================== -->
+      <section id="panel-abg" class="module-panel" role="tabpanel">
+        <div class="module-header">
+          <div>
+            <h2>Phân tích Khí máu động mạch (ABG) <span class="badge-ref">Toan kiềm · Oxy hóa · Anion Gap</span></h2>
+            <p class="module-lead">Kiểm tra tính nhất quán Henderson-Hasselbalch, rối loạn nguyên phát, bù trừ (Winter/Hô hấp), Anion Gap hiệu chỉnh, Delta Ratio &amp; P/F + A-a Gradient.</p>
+          </div>
+          <div class="module-tools">
+            <button type="button" class="btn btn-outline btn-sm" data-reset="abg">Đặt lại</button>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="inputs-col">
+            <div class="card">
+              <h3>Chỉ số Khí máu động mạch</h3>
+              <div class="abg-grid">
+                <div class="abg-field">
+                  <label for="abg-ph">pH <small>(7.35–7.45)</small></label>
+                  <input type="number" id="abg-ph" class="num-input full" value="7.40" min="6.5" max="7.9" step="0.01">
+                </div>
+                <div class="abg-field">
+                  <label for="abg-paco2">PaCO₂ <small>(35–45 mmHg)</small></label>
+                  <input type="number" id="abg-paco2" class="num-input full" value="40" min="5" max="150" step="0.5">
+                </div>
+                <div class="abg-field">
+                  <label for="abg-hco3">HCO₃⁻ <small>(22–26 mmol/L)</small></label>
+                  <input type="number" id="abg-hco3" class="num-input full" value="24" min="1" max="80" step="0.5">
+                </div>
+                <div class="abg-field">
+                  <label for="abg-pao2">PaO₂ <small>(80–100 mmHg)</small></label>
+                  <input type="number" id="abg-pao2" class="num-input full" value="95" min="10" max="650" step="1">
+                </div>
+                <div class="abg-field">
+                  <label for="abg-fio2">FiO₂ <small>(21–100%)</small></label>
+                  <input type="number" id="abg-fio2" class="num-input full" value="21" min="21" max="100" step="1">
+                </div>
+                <div class="abg-field">
+                  <label for="abg-lactate">Lactate <small>(&lt;2.0 mmol/L)</small></label>
+                  <input type="number" id="abg-lactate" class="num-input full" value="1.1" min="0" max="30" step="0.1">
+                </div>
+              </div>
+
+              <div class="abg-sub-head">
+                <h4>Thông số bổ sung (Bù trừ, Anion Gap &amp; A-a Gradient)</h4>
+              </div>
+              <div class="abg-grid">
+                <div class="abg-field">
+                  <label for="abg-na">Na⁺ <small>(135–145 mEq/L)</small></label>
+                  <input type="number" id="abg-na" class="num-input full" value="140" min="90" max="190" step="1">
+                </div>
+                <div class="abg-field">
+                  <label for="abg-cl">Cl⁻ <small>(98–107 mEq/L)</small></label>
+                  <input type="number" id="abg-cl" class="num-input full" value="104" min="60" max="150" step="1">
+                </div>
+                <div class="abg-field">
+                  <label for="abg-alb">Albumin <small>(g/dL, chuẩn 4.0)</small></label>
+                  <input type="number" id="abg-alb" class="num-input full" value="4.0" min="0.5" max="7.0" step="0.1">
+                </div>
+                <div class="abg-field">
+                  <label for="abg-age">Tuổi BN <small>(tính A-a)</small></label>
+                  <input type="number" id="abg-age" class="num-input full" value="50" min="1" max="120" step="1">
+                </div>
+                <div class="abg-field span-2">
+                  <label>Diễn tiến rối loạn hô hấp (nếu có)</label>
+                  <div class="segmented full-w" id="abgRespChronicity">
+                    <button type="button" class="seg-btn active" data-chronic="acute">Cấp tính (&lt; 24–48h)</button>
+                    <button type="button" class="seg-btn" data-chronic="chronic">Mạn tính (&gt; 48h)</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-col">
+            <div class="result-card" id="abg-result-card">
+              <div class="result-top">
+                <div>
+                  <span class="result-kicker">KẾT LUẬN KHÍ MÁU ĐỘNG MẠCH</span>
+                  <div class="abg-headline" id="abg-primary-title">Khí máu bình thường</div>
+                </div>
+                <span class="risk-badge risk-low" id="abg-risk-badge">Ổn định</span>
+              </div>
+              <div class="result-body">
+                <div id="abg-consistency-alert" class="inline-alert hidden"></div>
+                <div class="abg-steps-out" id="abg-steps-out"></div>
+              </div>
+            </div>
+
+            <div class="card note-box-card">
+              <div class="card-head-inline">
+                <h3>Ghi chú bệnh án &amp; Copy nhanh</h3>
+                <button type="button" class="btn btn-primary btn-xs copy-summary-btn" data-module="abg">Copy nhanh</button>
+              </div>
+              <pre class="auto-summary" id="abg-summary"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="card ref-card">
+          <div class="card-head-inline">
+            <h3>📚 Tiêu chuẩn, Bảng công thức &amp; Lưu ý — Khí máu động mạch</h3>
+            <button type="button" class="btn btn-ghost btn-xs toggle-ref">Thu gọn / Mở rộng</button>
+          </div>
+          <div class="ref-content" id="ref-abg"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. SIRS ==================== -->
+      <section id="panel-sirs" class="module-panel" role="tabpanel">
+        <div class="module-header">
+          <div>
+            <h2>Tiêu chuẩn SIRS <span class="badge-ref">ACCP / SCCM 1992</span></h2>
+            <p class="module-lead">Hội chứng đáp ứng viêm hệ thống — Dương tính khi thỏa mãn <strong>≥ 2 / 4 tiêu chuẩn</strong>.</p>
+          </div>
+          <div class="module-tools">
+            <button type="button" class="btn btn-outline btn-sm" data-reset="sirs">Đặt lại</button>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="inputs-col">
+            <div class="card">
+              <h3>Bốn tiêu chuẩn đánh giá SIRS</h3>
+              <div class="param-list">
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="sirs-temp" class="param-label">Nhiệt độ (°C)</label>
+                    <span class="param-hint">Tiêu chuẩn: &gt; 38.0 °C hoặc &lt; 36.0 °C</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="sirs-temp" class="num-input" value="37.0" min="25" max="44" step="0.1">
+                    <span class="subscore-pill" id="sirs-sub-temp">0</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label for="sirs-hr" class="param-label">Nhịp tim (lần/phút)</label>
+                    <span class="param-hint">Tiêu chuẩn: &gt; 90 lần/phút</span>
+                  </div>
+                  <div class="param-control inline-flex">
+                    <input type="number" id="sirs-hr" class="num-input" value="80" min="20" max="260" step="1">
+                    <span class="subscore-pill" id="sirs-sub-hr">0</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label class="param-label">Nhịp thở hoặc PaCO₂</label>
+                    <span class="param-hint">Tiêu chuẩn: Nhịp thở &gt; 20 lần/phút HOẶC PaCO₂ &lt; 32 mmHg</span>
+                  </div>
+                  <div class="param-control sirs-dual">
+                    <div>
+                      <small>Nhịp thở (/ph)</small>
+                      <input type="number" id="sirs-rr" class="num-input sm" value="16" min="4" max="70" step="1">
+                    </div>
+                    <div>
+                      <small>PaCO₂ (mmHg)</small>
+                      <input type="number" id="sirs-paco2" class="num-input sm" value="40" min="10" max="150" step="1" placeholder="Tùy chọn">
+                    </div>
+                    <span class="subscore-pill" id="sirs-sub-resp">0</span>
+                  </div>
+                </div>
+
+                <div class="param-row">
+                  <div class="param-info">
+                    <label class="param-label">Bạch cầu máu (WBC) hoặc Đũa non</label>
+                    <span class="param-hint">Tiêu chuẩn: WBC &gt; 12.0 hoặc &lt; 4.0 (×10³/µL = G/L), hoặc &gt; 10% bands</span>
+                  </div>
+                  <div class="param-control sirs-dual">
+                    <div>
+                      <small>WBC (G/L)</small>
+                      <input type="number" id="sirs-wbc" class="num-input sm" value="7.5" min="0.1" max="200" step="0.1">
+                    </div>
+                    <div>
+                      <small>% Bands</small>
+                      <input type="number" id="sirs-bands" class="num-input sm" value="2" min="0" max="100" step="1">
+                    </div>
+                    <span class="subscore-pill" id="sirs-sub-wbc">0</span>
+                  </div>
+                </div>
+
+                <div class="param-row highlight-row">
+                  <div class="param-info">
+                    <label for="sirs-infection" class="param-label">Có ổ nhiễm khuẩn nghi ngờ hoặc xác định?</label>
+                    <span class="param-hint">Giúp phân biệt SIRS không nhiễm khuẩn vs Sepsis theo định nghĩa cũ (Sepsis-1/2)</span>
+                  </div>
+                  <div class="param-control">
+                    <label class="switch-label">
+                      <input type="checkbox" id="sirs-infection">
+                      <span>Có nghi ngờ / bằng chứng nhiễm khuẩn</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-col">
+            <div class="result-card" id="sirs-result-card">
+              <div class="result-top">
+                <div>
+                  <span class="result-kicker">TIÊU CHUẨN SIRS</span>
+                  <div class="result-score-row">
+                    <span class="result-big-num" id="sirs-total">0</span>
+                    <span class="result-max">/ 4</span>
+                  </div>
+                </div>
+                <span class="risk-badge risk-low" id="sirs-risk-badge">Âm tính (&lt;2)</span>
+              </div>
+              <div class="result-body">
+                <p class="result-action" id="sirs-action"></p>
+                <div class="breakdown-chips" id="sirs-breakdown"></div>
+              </div>
+            </div>
+
+            <div class="card note-box-card">
+              <div class="card-head-inline">
+                <h3>Ghi chú bệnh án &amp; Copy nhanh</h3>
+                <button type="button" class="btn btn-primary btn-xs copy-summary-btn" data-module="sirs">Copy nhanh</button>
+              </div>
+              <pre class="auto-summary" id="sirs-summary"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="card ref-card">
+          <div class="card-head-inline">
+            <h3>📚 Tiêu chuẩn, Nội dung bảng đối chiếu &amp; Lưu ý — SIRS</h3>
+            <button type="button" class="btn btn-ghost btn-xs toggle-ref">Thu gọn / Mở rộng</button>
+          </div>
+          <div class="ref-content" id="ref-sirs"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p><strong>Lưu ý y khoa:</strong> Công cụ hỗ trợ tham khảo lâm sàng cho nhân viên y tế. Luôn đối chiếu bệnh cảnh lâm sàng thực tế và hướng dẫn điều trị tại cơ sở.</p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="js/scores.js"></script>
+  <script defer src="js/notes-data.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
